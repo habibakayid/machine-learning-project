@@ -18,13 +18,18 @@ def load_artifacts(path: Path):
         return pickle.load(f)
 
 
-available_models = {}
-if VOTING_PATH.exists():
-    available_models["Voting Regressor (Linear Regression + KNN) - Best"] = VOTING_PATH
+# Each option: (file, name of the estimator inside the file or None for the whole model)
+MODEL_OPTIONS = {}
 if LR_PATH.exists():
-    available_models["Linear Regression"] = LR_PATH
+    MODEL_OPTIONS["Linear Regression"] = (LR_PATH, None)
+elif VOTING_PATH.exists():
+    MODEL_OPTIONS["Linear Regression"] = (VOTING_PATH, "lr")
+if VOTING_PATH.exists():
+    # KNN is taken from inside the saved Voting Regressor (it is already trained)
+    MODEL_OPTIONS["KNN"] = (VOTING_PATH, "knn")
+    MODEL_OPTIONS["Voting Regressor (Linear Regression + KNN) - Best"] = (VOTING_PATH, None)
 
-if not available_models:
+if not MODEL_OPTIONS:
     st.error(
         "No saved model found. Make sure insurance_model.pkl and "
         "insurance_voting_model.pkl are in the repository."
@@ -33,15 +38,18 @@ if not available_models:
 
 with st.sidebar:
     st.header("Settings")
-    model_name = st.selectbox("Choose model", list(available_models.keys()))
+    model_name = st.selectbox("Choose model", list(MODEL_OPTIONS.keys()))
     st.caption(
-        "The Voting Regressor averages the predictions of Linear Regression "
-        "and KNN. Linear Regression is the simpler baseline."
+        "Linear Regression and KNN are the two separate models. The Voting "
+        "Regressor combines them by averaging their predictions."
     )
 
-artifacts = load_artifacts(available_models[model_name])
+model_path, estimator_name = MODEL_OPTIONS[model_name]
+artifacts = load_artifacts(model_path)
 preprocessor = artifacts["preprocessor"]
 model = artifacts["model"]
+if estimator_name is not None:
+    model = model.named_estimators_[estimator_name]
 
 
 def predict_charges(patient: pd.DataFrame) -> float:
