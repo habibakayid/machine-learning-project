@@ -4,9 +4,15 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+
 ROOT = Path(__file__).resolve().parents[2]
-LR_PATH = ROOT / "insurance_model.pkl"
-VOTING_PATH = ROOT / "insurance_voting_model.pkl"
+
+
+MODEL_DIR = ROOT / "part_a_numerical"
+
+LR_PATH = MODEL_DIR / "insurance_model.pkl"
+VOTING_PATH = MODEL_DIR / "insurance_voting_model.pkl"
+
 
 st.title("Medical Insurance Charges Predictor")
 st.write("Enter the patient's information to estimate the yearly insurance charges.")
