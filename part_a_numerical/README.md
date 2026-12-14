@@ -1,1 +1,1 @@
-https://www.kaggle.com/datasets/mirichoi0218/insurance?utm_source=chatgpt.com
+https://www.kaggle.com/datasets/mirichoi0218/insurance
