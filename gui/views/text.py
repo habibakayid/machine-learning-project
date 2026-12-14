@@ -43,7 +43,7 @@ def get_english_stop_words():
         nltk.download("stopwords", quiet=True)
         words = set(stopwords.words("english"))
 
-    words_to_keep = {"not", "no", "nor", "what", "where", "how", "you", "doing"}
+    words_to_keep = {"not", "no", "nor"}
     return words - words_to_keep
 
 
@@ -227,3 +227,15 @@ with right:
 
             with st.expander("Cleaned text used by the model"):
                 st.write(cleaned)
+
+
+METRICS = {
+    "English": {"Accuracy": [0.9819, 0.9845], "Spam Recall": [0.8646, 0.8854], "Spam F1": [0.9222, 0.9341]},
+    "Arabic": {"Accuracy": [0.9714, 0.9714], "Spam Recall": [1.0, 1.0], "Spam F1": [0.96, 0.96]},
+}
+
+with st.expander("Model performance (test set)"):
+    st.dataframe(
+        pd.DataFrame({"Model": list(MODEL_LABELS.values()), **METRICS[language]}),
+        hide_index=True,
+    )
